@@ -6,12 +6,17 @@ use App\Exceptions\ApiException;
 use App\Models\IntegrationLog;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 class GateScanService
 {
+    public function __construct(
+        private readonly GateDispatchService $dispatcher
+    ) {}
+
     public function scan(string $ticketCode): Ticket
     {
-        return DB::transaction(function () use ($ticketCode) {
+        $ticket = DB::transaction(function () use ($ticketCode) {
 
             $ticket = Ticket::query()
                 ->where('ticket_code', $ticketCode)
@@ -44,6 +49,19 @@ class GateScanService
             return $ticket->refresh();
 
         }, 3);
+
+        // Dispatch only after the database transaction commits.
+        try {
+            $this->dispatcher->dispatch($ticket);
+
+        } catch (Throwable $e) {
+
+            // The scan has committed. Preserve its accepted state.
+            // Pending integration logs can be recovered separately.
+            report($e);
+        }
+
+        return $ticket;
     }
 
     private function createIntegrationLogs(
@@ -71,9 +89,10 @@ class GateScanService
                 'integration_type' => $type,
                 'idempotency_key' => $idempotencyKey,
 
-                'request_payload' => array_merge($payload, [
-                    'idempotency_key' => $idempotencyKey,
-                ]),
+                'request_payload' => array_merge(
+                    $payload,
+                    ['idempotency_key' => $idempotencyKey]
+                ),
 
                 'status' => IntegrationLog::STATUS_PENDING,
                 'retry_count' => 0,
