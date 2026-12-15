@@ -16,6 +16,7 @@ class TicketResource extends JsonResource
             'truck_plate' => $this->truck_plate,
             'driver_name' => $this->driver_name,
             'status' => $this->status,
+            'pdf_url' => '/api/tickets/'.$this->id.'/pdf',
             'scanned_at' => $this->scanned_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

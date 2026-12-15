@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\GateCaptureController;
 use App\Http\Controllers\Api\GateController;
+use App\Http\Controllers\Api\GatePassController;
 use App\Http\Controllers\Api\IntegrationLogController;
 use App\Http\Controllers\Api\MockIntegrationController;
 use App\Http\Controllers\Api\TicketController;
@@ -60,8 +61,13 @@ Route::middleware('auth:sanctum')->group(function () {
         ])->whereNumber('id')
             ->name('tickets.show');
 
-    });
+        Route::get('/{id}/pdf', [
+            GatePassController::class,
+            'download',
+        ])->whereNumber('id')
+            ->name('tickets.pdf');
 
+    });
     Route::post('/gate/scan', [
         GateController::class,
         'scan',
