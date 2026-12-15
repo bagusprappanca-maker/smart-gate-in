@@ -126,6 +126,66 @@
             font-size: 8px;
             color: #64748b;
         }
+        /* Compact A5 layout */
+
+        @page {
+            margin: 22px;
+        }
+
+        .header {
+            padding-bottom: 10px;
+        }
+
+        .document-title {
+            margin: 16px 0 5px;
+        }
+
+        .document-subtitle {
+            margin-bottom: 12px;
+        }
+
+        .ticket-box {
+            padding: 10px;
+        }
+
+        .ticket-code {
+            margin: 5px 0;
+            font-size: 12px;
+        }
+
+        .details {
+            margin-top: 14px;
+        }
+
+        .field {
+            margin-bottom: 8px;
+        }
+
+        .label {
+            margin-bottom: 2px;
+        }
+
+        .qr-container {
+            padding: 5px;
+        }
+
+        .qr-image {
+            width: 130px;
+            height: 130px;
+        }
+
+        .instructions {
+            margin-top: 14px;
+            padding-top: 10px;
+            line-height: 1.4;
+            font-size: 10px;
+        }
+
+        .footer {
+            margin-top: 14px;
+            padding-top: 8px;
+            page-break-inside: avoid;
+        }
     </style>
 </head>
 
