@@ -60,9 +60,9 @@ return Application::configure(basePath: dirname(__DIR__))
             function (ApiException $e, Request $request) {
                 if ($request->is('api/*')) {
                     return ApiResponse::error(
-                        $e->getMessage(),
-                        $e->status,
-                        $e->errorCode
+                        message: $e->getMessage(),
+                        status: $e->status,
+                        code: $e->errorCode
                     );
                 }
             }
@@ -99,9 +99,9 @@ return Application::configure(basePath: dirname(__DIR__))
                     };
 
                     return ApiResponse::error(
-                        $message,
-                        $status,
-                        $code
+                        message: $message,
+                        status: $status,
+                        code: $code
                     )->withHeaders($e->getHeaders());
                 }
 
