@@ -9,11 +9,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class IntegrationLog extends Model
 {
     public const TYPE_COARRI = 'COARRI';
+
     public const TYPE_BARRIER_GATE = 'BARRIER_GATE';
 
     public const STATUS_PENDING = 'PENDING';
+
     public const STATUS_PROCESSING = 'PROCESSING';
+
     public const STATUS_SUCCESS = 'SUCCESS';
+
     public const STATUS_FAILED = 'FAILED';
 
     protected $attributes = [

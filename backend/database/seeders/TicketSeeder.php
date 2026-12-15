@@ -45,8 +45,7 @@ class TicketSeeder extends Seeder
         foreach ($tickets as $ticket) {
             Ticket::firstOrCreate(
                 [
-                    'container_number' =>
-                        $ticket['container_number'],
+                    'container_number' => $ticket['container_number'],
                 ],
                 array_merge($ticket, [
                     'status' => Ticket::STATUS_PENDING,

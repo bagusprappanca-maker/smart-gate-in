@@ -68,7 +68,7 @@ return new class extends Migration
             $table->unique([
                 'ticket_id',
                 'camera_name',
-                'capture_type'
+                'capture_type',
             ]);
 
             $table->index('captured_at');
@@ -90,11 +90,11 @@ return new class extends Migration
             )
         ");
 
-        DB::statement("
+        DB::statement('
             ALTER TABLE gate_captures
             ADD CONSTRAINT gate_captures_size_check
             CHECK (file_size > 0)
-        ");
+        ');
 
         // 3. Ringkasan integrasi eksternal
         Schema::create('integration_logs', function (Blueprint $table) {
@@ -122,7 +122,7 @@ return new class extends Migration
 
             $table->unique([
                 'ticket_id',
-                'integration_type'
+                'integration_type',
             ]);
         });
 
@@ -147,20 +147,20 @@ return new class extends Migration
             )
         ");
 
-        DB::statement("
+        DB::statement('
             ALTER TABLE integration_logs
             ADD CONSTRAINT integration_retry_count_check
             CHECK (retry_count >= 0)
-        ");
+        ');
 
-        DB::statement("
+        DB::statement('
             ALTER TABLE integration_logs
             ADD CONSTRAINT integration_response_status_check
             CHECK (
                 response_status IS NULL
                 OR response_status BETWEEN 100 AND 599
             )
-        ");
+        ');
 
         // 4. Riwayat setiap percobaan integrasi
         Schema::create('integration_attempts', function (Blueprint $table) {
@@ -183,26 +183,26 @@ return new class extends Migration
 
             $table->unique([
                 'integration_log_id',
-                'attempt_number'
+                'attempt_number',
             ]);
 
             $table->index('attempted_at');
         });
 
-        DB::statement("
+        DB::statement('
             ALTER TABLE integration_attempts
             ADD CONSTRAINT integration_attempt_number_check
             CHECK (attempt_number > 0 AND duration_ms >= 0)
-        ");
+        ');
 
-        DB::statement("
+        DB::statement('
             ALTER TABLE integration_attempts
             ADD CONSTRAINT attempt_response_status_check
             CHECK (
                 response_status IS NULL
                 OR response_status BETWEEN 100 AND 599
             )
-        ");
+        ');
     }
 
     public function down(): void

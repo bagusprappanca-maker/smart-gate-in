@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Ticket extends Model
 {
     public const STATUS_PENDING = 'PENDING';
+
     public const STATUS_SCANNED_IN = 'SCANNED_IN';
 
     protected $attributes = [
