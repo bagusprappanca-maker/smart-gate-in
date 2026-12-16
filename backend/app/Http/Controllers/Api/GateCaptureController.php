@@ -17,18 +17,52 @@ class GateCaptureController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
             'ticket_id' => ['nullable', 'integer', 'min:1'],
+            'camera_name' => ['nullable', 'string', 'max:100'],
+            'capture_type' => ['nullable', 'in:FRONT,REAR,PLATE,CONTAINER'],
+            'source' => ['nullable', 'in:MOCK,WEBCAM,CCTV'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
         $captures = GateCapture::query()
+            ->with('ticket:id,ticket_code,container_number,truck_plate,driver_name')
             ->when(
                 $filters['ticket_id'] ?? null,
                 fn ($query, $value) => $query->where('ticket_id', $value)
             )
+            ->when(
+                $filters['camera_name'] ?? null,
+                fn ($query, $value) => $query->where('camera_name', $value)
+            )
+            ->when(
+                $filters['capture_type'] ?? null,
+                fn ($query, $value) => $query->where('capture_type', $value)
+            )
+            ->when(
+                $filters['source'] ?? null,
+                fn ($query, $value) => $query->where('source', $value)
+            )
+            ->when(
+                $filters['search'] ?? null,
+                function ($query, $value) {
+                    $search = '%'.trim($value).'%';
+
+                    $query->whereHas('ticket', function ($ticket) use ($search) {
+                        $ticket->where(function ($fields) use ($search) {
+                            $fields
+                                ->where('ticket_code', 'ilike', $search)
+                                ->orWhere('container_number', 'ilike', $search)
+                                ->orWhere('truck_plate', 'ilike', $search)
+                                ->orWhere('driver_name', 'ilike', $search);
+                        });
+                    });
+                }
+            )
             ->latest('id')
-            ->paginate($filters['per_page'] ?? 10);
+            ->paginate($filters['per_page'] ?? 10)
+            ->withQueryString();
 
         return ApiResponse::success(
             data: GateCaptureResource::collection(
@@ -42,6 +76,8 @@ class GateCaptureController extends Controller
                 'last_page' => $captures->lastPage(),
                 'per_page' => $captures->perPage(),
                 'total' => $captures->total(),
+                'from' => $captures->firstItem(),
+                'to' => $captures->lastItem(),
             ]
         );
     }
