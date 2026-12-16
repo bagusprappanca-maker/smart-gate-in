@@ -22,6 +22,7 @@ services:
         volume:
           nocopy: true
       - gate_capture_data:/app/storage/app/private/gate-captures
+      - ./docker/php/opcache.ini:/usr/local/etc/php/conf.d/99-opcache.ini:ro
     depends_on:
       postgres:
         condition: service_healthy
