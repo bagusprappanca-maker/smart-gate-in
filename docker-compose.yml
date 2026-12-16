@@ -100,6 +100,8 @@ services:
       NODE_ENV: development
       NEXT_TELEMETRY_DISABLED: "1"
       BACKEND_INTERNAL_URL: http://backend:8000
+      APP_ORIGIN: http://localhost:3000
+      SESSION_COOKIE_SECURE: "false"
 
     volumes:
       - ./frontend:/app
