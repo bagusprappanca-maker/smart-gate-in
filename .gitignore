@@ -13,6 +13,12 @@ auth.json
 /frontend/node_modules/
 /frontend/.next/
 /frontend/out/
+/frontend/coverage/
+/frontend/.env
+/frontend/.env.local
+/frontend/.env.*.local
+
+!frontend/.env.example
 
 # CCTV captured images
 /backend/storage/app/private/gate-captures/
