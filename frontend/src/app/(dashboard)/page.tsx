@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 
-import {
-  DashboardContent,
-} from "@/features/dashboard/dashboard-content";
+import { DashboardContent } from "@/features/dashboard/dashboard-content";
 
 export const metadata: Metadata = {
   title: "Dashboard",
