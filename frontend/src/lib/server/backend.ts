@@ -30,13 +30,45 @@ export async function backendFetch(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  return fetch(`${baseUrl}/api/${path}`, {
-    ...options,
-    headers,
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(15000),
-  });
+  const method = options.method || "GET";
+  const startedAt = performance.now();
+
+  try {
+    const response = await fetch(
+      `${baseUrl}/api/${path}`,
+      {
+        ...options,
+        headers,
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
+      },
+    );
+
+    const duration = Math.round(
+      performance.now() - startedAt,
+    );
+
+    if (process.env.NODE_ENV === "development") {
+      console.info(
+        `[BFF] ${method} /api/${path.split("?")[0]} ` +
+        `-> ${response.status} (${duration}ms)`,
+      );
+    }
+
+    return response;
+  } catch (error) {
+    const duration = Math.round(
+      performance.now() - startedAt,
+    );
+
+    console.error(
+      `[BFF] ${method} /api/${path.split("?")[0]} ` +
+      `failed after ${duration}ms`,
+    );
+
+    throw error;
+  }
 }
 
 export function isTrustedOrigin(request: Request): boolean {
