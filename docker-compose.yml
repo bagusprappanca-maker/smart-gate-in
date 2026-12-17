@@ -23,8 +23,10 @@ services:
       POSTGRES_USER: smartgate
       POSTGRES_PASSWORD: smartgate_dev123
 
+    # ports:
+    #   - "127.0.0.1:5432:5432"
     ports:
-      - "127.0.0.1:5432:5432"
+    - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
