@@ -4,22 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import {
-  ArrowLeft,
-  Plus,
-  Container,
-  Info,
-  AlertCircle,
-} from "lucide-react";
+import { ArrowLeft, Plus, Container, Info, AlertCircle } from "lucide-react";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-import {
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { toast } from "sonner";
 
@@ -29,11 +20,7 @@ import { ApiError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import {
-  Card,
-  CardHeader,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
 
 import { PageHeader } from "@/components/shared/page-header";
 
@@ -43,20 +30,14 @@ const ticketSchema = z.object({
     .trim()
     .min(1, "Container number is required.")
     .max(30, "Maximum 30 characters.")
-    .regex(
-      /^[a-zA-Z0-9-]+$/,
-      "Only letters, numbers and hyphens are allowed.",
-    ),
+    .regex(/^[a-zA-Z0-9-]+$/, "Only letters, numbers and hyphens are allowed."),
 
   truck_plate: z
     .string()
     .trim()
     .min(1, "Truck plate is required.")
     .max(20, "Maximum 20 characters.")
-    .regex(
-      /^[a-zA-Z0-9 -]+$/,
-      "Invalid truck plate format.",
-    ),
+    .regex(/^[a-zA-Z0-9 -]+$/, "Invalid truck plate format."),
 
   driver_name: z
     .string()
@@ -99,6 +80,7 @@ export function TicketForm() {
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors },
   } = useForm<TicketFormData>({
     resolver: zodResolver(ticketSchema),
@@ -113,6 +95,9 @@ export function TicketForm() {
     mutationFn: ticketService.create,
 
     onSuccess: (result) => {
+      reset();
+      setServerError("");
+
       void queryClient.invalidateQueries({
         queryKey: ["tickets"],
       });
@@ -146,11 +131,9 @@ export function TicketForm() {
     setServerError("");
 
     createMutation.mutate({
-      container_number:
-        data.container_number.trim().toUpperCase(),
+      container_number: data.container_number.trim().toUpperCase(),
 
-      truck_plate:
-        data.truck_plate.trim().toUpperCase(),
+      truck_plate: data.truck_plate.trim().toUpperCase(),
 
       driver_name: data.driver_name.trim(),
     });
@@ -158,7 +141,6 @@ export function TicketForm() {
 
   return (
     <>
-
       <PageHeader
         title="Create Ticket"
         description="Register a new container and vehicle."
@@ -174,11 +156,8 @@ export function TicketForm() {
       />
 
       <Card className="max-w-3xl">
-
         <CardHeader className="border-b border-slate-200 pb-5">
-
           <div className="flex items-center gap-3">
-
             <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
               <Container size={26} />
             </div>
@@ -192,28 +171,22 @@ export function TicketForm() {
                 Enter the details of the incoming vehicle.
               </p>
             </div>
-
           </div>
-
         </CardHeader>
 
         <CardContent>
-
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-6"
+            autoComplete="off"
             noValidate
           >
-
             {serverError && (
               <div
                 role="alert"
                 className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
               >
-                <AlertCircle
-                  size={18}
-                  className="shrink-0"
-                />
+                <AlertCircle size={18} className="shrink-0" />
 
                 {serverError}
               </div>
@@ -221,13 +194,11 @@ export function TicketForm() {
 
             {fields.map((field) => (
               <div key={field.name}>
-
                 <label
                   htmlFor={field.name}
                   className="mb-2 block text-sm font-medium text-slate-700"
                 >
-                  {field.label}{" "}
-                  <span className="text-red-500">*</span>
+                  {field.label} <span className="text-red-500">*</span>
                 </label>
 
                 <Input
@@ -236,9 +207,7 @@ export function TicketForm() {
                   autoComplete="off"
                   disabled={createMutation.isPending}
                   aria-invalid={Boolean(errors[field.name])}
-                  className={
-                    field.uppercase ? "uppercase" : ""
-                  }
+                  className={field.uppercase ? "uppercase" : ""}
                   {...register(field.name)}
                 />
 
@@ -247,24 +216,19 @@ export function TicketForm() {
                     {errors[field.name]?.message}
                   </p>
                 )}
-
               </div>
             ))}
 
             <div className="flex items-start gap-3 rounded-lg bg-blue-50 p-4 text-sm text-blue-700">
-
               <Info size={20} className="shrink-0" />
 
               <p>
-                A unique ticket code will be generated
-                automatically. The initial status will
-                be PENDING.
+                A unique ticket code will be generated automatically. The
+                initial status will be PENDING.
               </p>
-
             </div>
 
             <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5">
-
               <Link
                 href="/tickets"
                 className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
@@ -272,25 +236,14 @@ export function TicketForm() {
                 Cancel
               </Link>
 
-              <Button
-                type="submit"
-                loading={createMutation.isPending}
-              >
-                {!createMutation.isPending && (
-                  <Plus size={18} />
-                )}
-
+              <Button type="submit" loading={createMutation.isPending}>
+                {!createMutation.isPending && <Plus size={18} />}
                 Create Ticket
               </Button>
-
             </div>
-
           </form>
-
         </CardContent>
-
       </Card>
-
     </>
   );
 }
