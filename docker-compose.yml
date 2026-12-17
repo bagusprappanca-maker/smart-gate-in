@@ -1,11 +1,79 @@
+x-backend-common: &backend-common
+  image: smart-gate-in-backend:local
+  build:
+    context: ./backend
+    dockerfile: Dockerfile
+  working_dir: /app
+  volumes:
+    - ./backend:/app
+    - type: volume
+      source: vendor_data
+      target: /app/vendor
+      volume:
+        nocopy: true
+    - gate_capture_data:/app/storage/app/private/gate-captures
+    - ./docker/php/opcache.ini:/usr/local/etc/php/conf.d/99-opcache.ini:ro
 
 services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: smart-gate-postgres
+
+    environment:
+      POSTGRES_DB: smart_gate_in
+      POSTGRES_USER: smartgate
+      POSTGRES_PASSWORD: smartgate_dev123
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartgate -d smart_gate_in"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: smart-gate-redis
+
+    command: redis-server --appendonly yes
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+  backend-init:
+    <<: *backend-common
+
+    container_name: smart-gate-init
+
+    command: ["/bin/sh", "/app/docker/init.sh"]
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    restart: "no"
+
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    <<: *backend-common
+
     container_name: smart-gate-backend
-    working_dir: /app
 
     environment:
       PHP_CLI_SERVER_WORKERS: "4"
@@ -14,75 +82,41 @@ services:
 
     ports:
       - "127.0.0.1:8000:8000"
-    volumes:
-      - ./backend:/app
-      - type: volume
-        source: vendor_data
-        target: /app/vendor
-        volume:
-          nocopy: true
-      - gate_capture_data:/app/storage/app/private/gate-captures
-      - ./docker/php/opcache.ini:/usr/local/etc/php/conf.d/99-opcache.ini:ro
+
     depends_on:
+      backend-init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-    restart: unless-stopped
 
-  postgres:
-    image: postgres:17-alpine
-    container_name: smart-gate-postgres
-    environment:
-      POSTGRES_DB: smart_gate_in
-      POSTGRES_USER: smartgate
-      POSTGRES_PASSWORD: smartgate_dev123
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U smartgate -d smart_gate_in"]
-      interval: 5s
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 10s
       timeout: 5s
       retries: 10
-    restart: unless-stopped
+      start_period: 20s
 
-  redis:
-    image: redis:7.4-alpine
-    container_name: smart-gate-redis
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
     restart: unless-stopped
 
   queue-worker:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    <<: *backend-common
+
     container_name: smart-gate-worker
-    working_dir: /app
+
     command: php artisan queue:work redis --sleep=3 --tries=3 --timeout=60
-    volumes:
-      - ./backend:/app
-      - type: volume
-        source: vendor_data
-        target: /app/vendor
-        volume:
-          nocopy: true
-      - gate_capture_data:/app/storage/app/private/gate-captures
+
     depends_on:
+      backend-init:
+        condition: service_completed_successfully
+      backend:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-      backend:
-        condition: service_started
+
     restart: unless-stopped
 
   frontend:
@@ -111,7 +145,7 @@ services:
 
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
 
     restart: unless-stopped
 
