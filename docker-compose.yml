@@ -17,7 +17,6 @@ x-backend-common: &backend-common
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: smart-gate-postgres
 
     environment:
       POSTGRES_DB: smart_gate_in
@@ -40,7 +39,6 @@ services:
 
   redis:
     image: redis:7.4-alpine
-    container_name: smart-gate-redis
 
     command: redis-server --appendonly yes
 
@@ -58,8 +56,6 @@ services:
   backend-init:
     <<: *backend-common
 
-    container_name: smart-gate-init
-
     command: ["/bin/sh", "/app/docker/init.sh"]
 
     depends_on:
@@ -72,8 +68,6 @@ services:
 
   backend:
     <<: *backend-common
-
-    container_name: smart-gate-backend
 
     environment:
       PHP_CLI_SERVER_WORKERS: "4"
@@ -103,8 +97,6 @@ services:
   queue-worker:
     <<: *backend-common
 
-    container_name: smart-gate-worker
-
     command: php artisan queue:work redis --sleep=3 --tries=3 --timeout=60
 
     depends_on:
@@ -123,8 +115,6 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-
-    container_name: smart-gate-frontend
 
     working_dir: /app
 
@@ -149,4 +139,3 @@ volumes:
   redis_data:
   gate_capture_data:
   vendor_data:
-    name: smart-gate-vendor
