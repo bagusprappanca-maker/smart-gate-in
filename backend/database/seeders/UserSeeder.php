@@ -10,8 +10,25 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
+        $isLocal = app()->environment('local', 'testing');
+
+        $demoEnabled = filter_var(
+            env('DEMO_SEED_ENABLED', false),
+            FILTER_VALIDATE_BOOLEAN
+        );
+
+        if (! $isLocal && ! $demoEnabled) {
             return;
+        }
+
+        $password = $isLocal
+            ? 'SmartGate2026!'
+            : env('DEMO_OPERATOR_PASSWORD');
+
+        if (! is_string($password) || strlen($password) < 12) {
+            throw new \RuntimeException(
+                'Demo operator password must contain at least 12 characters.'
+            );
         }
 
         User::firstOrCreate(
@@ -20,7 +37,7 @@ class UserSeeder extends Seeder
             ],
             [
                 'name' => 'Gate Operator',
-                'password' => Hash::make('SmartGate2026!'),
+                'password' => Hash::make($password),
                 'email_verified_at' => now(),
             ]
         );
