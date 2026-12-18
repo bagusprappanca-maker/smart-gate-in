@@ -1,0 +1,26 @@
+FROM php:8.5-cli
+
+RUN apt-get update && apt-get install -y \
+    git curl unzip zip libpq-dev libzip-dev libonig-dev libxml2-dev \
+    libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_pgsql pgsql mbstring bcmath pcntl zip gd \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && php --ri dom
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+COPY . .
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
+    storage/framework/views storage/logs storage/app/private/gate-captures bootstrap/cache \
+    && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    && chmod -R ug+rwX storage bootstrap/cache \
+    && test -f artisan && test -f vendor/autoload.php
+
+EXPOSE 8000
+CMD ["sh", "-c", "exec php artisan serve --host=0.0.0.0 --port=${PORT:-8000} --no-reload"]
